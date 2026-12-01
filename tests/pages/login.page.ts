@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-export class InvalidLoginPage {
+export class LoginPage {
   readonly emailInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;

@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 import { pathToFileURL } from "url";
 import path from "path";
 
-test("Save shows message (unfixed)", async ({ page }) => {
-  await page.goto(pathToFileURL(path.join(__dirname, "index.html")).href);
-  await page.locator("#save").click();
+test('Save on html file', async ({ page }) => {
+    const fileUrl = pathToFileURL(path.join(__dirname, 'index.html')).href;
+    await page.goto(fileUrl);
 
-  await page.waitForTimeout(500);
+    await page.locator('#save').click();
 
-  const text = await page.locator("#status").textContent();
-  expect(text).toBe("Saved");
+    await expect(page.locator('#status')).toHaveText('Saved');
+
 });
