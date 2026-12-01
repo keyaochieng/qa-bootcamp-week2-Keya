@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { InvalidLoginPage } from "./pages/invalid-login.page";
+import { LoginPage } from "./pages/login.page";
 
 test("invalid login shows an error message", async ({ page }) => {
-  const loginPage = new InvalidLoginPage(page);
+  const loginPage = new LoginPage(page);
 
   await loginPage.open();
   await loginPage.login("invalid@example.com", "wrong-password");
