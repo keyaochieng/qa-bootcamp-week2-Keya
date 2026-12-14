@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { SearchPage } from "./pages/search.page";
 
 test("home page has the expected title", async ({ page }) => {
   await page.goto("/");
@@ -7,18 +8,18 @@ test("home page has the expected title", async ({ page }) => {
 });
 
 test('searching for "pliers" only shows product names containing "pliers"', async ({ page }) => {
-  await page.goto("/");
+  const searchPage = new SearchPage(page);
 
-  await page.getByRole("textbox", { name: "Search" }).fill("pliers");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await searchPage.open();
+  await searchPage.searchFor("pliers");
 
-  const productNames = page.getByRole("heading", { level: 5 });
-  await expect
-    .poll(async () => {
-      const names = await productNames.allTextContents();
-      return names.length > 0 && names.every((name) => name.toLowerCase().includes("pliers"));
-    })
-    .toBe(true);
+  const matchingProducts = searchPage.productNames.filter({ hasText: /pliers/i });
+  const unrelatedProducts = searchPage.productNames.filter({ hasNotText: /pliers/i });
+
+  // Require a matching result so an empty list can't make the test pass.
+  await expect(matchingProducts.first()).toBeVisible();
+  // Wait for the search results to contain no unrelated product names.
+  await expect(unrelatedProducts).toHaveCount(0);
 });
 
 test("invalid login is rejected with the expected message", async ({ page }) => {
