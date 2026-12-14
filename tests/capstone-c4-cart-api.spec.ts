@@ -52,3 +52,45 @@ test("C4 Add to a cart", async ({ request }) => {
     }
   }
 });
+
+test("C4 Cart stores the requested product quantity", async ({ request }) => {
+  const productsResponse = await request.get(`${api}/products`);
+  expect(productsResponse.status()).toBe(200);
+
+  const productsBody = await productsResponse.json();
+  const product = productsBody.data[0];
+  expect(product.id).toBeTruthy();
+
+  const cartResponse = await request.post(`${api}/carts`);
+  const cartBody = await cartResponse.json();
+  const cartId = cartBody.id;
+
+  try {
+    expect(cartResponse.status()).toBe(201);
+    expect(cartId).toBeTruthy();
+
+    const addResponse = await request.post(`${api}/carts/${cartId}`, {
+      data: {
+        product_id: product.id,
+        quantity: 2,
+      },
+    });
+    expect(addResponse.status()).toBe(200);
+
+    const readBackResponse = await request.get(`${api}/carts/${cartId}`);
+    expect(readBackResponse.status()).toBe(200);
+
+    const savedCart = await readBackResponse.json();
+    const savedItem = savedCart.cart_items.find(
+      (item: { product_id: string }) => item.product_id === product.id,
+    );
+
+    expect(savedItem).toBeTruthy();
+    expect(savedItem.quantity).toBe(2);
+  } finally {
+    if (cartId) {
+      const deleteResponse = await request.delete(`${api}/carts/${cartId}`);
+      expect([200, 204]).toContain(deleteResponse.status());
+    }
+  }
+});
